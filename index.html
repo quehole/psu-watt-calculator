@@ -74,7 +74,11 @@
           <div class="result-card">
             <div class="result-top"><span>ESTIMATED SYSTEM LOAD</span><span class="result-dot"></span></div>
             <div class="big-number"><strong id="total-watts">0</strong><span>W</span></div>
-            <p class="result-caption">Estimated peak DC output demand</p>
+            <p class="result-caption">Planning load, including your selected system margin</p>
+            <div class="result-metrics">
+              <div><span>COMPONENT LOAD</span><strong id="base-watts">0 W</strong></div>
+              <div><span>MARGIN ADDED</span><strong id="margin-watts">0 W</strong></div>
+            </div>
             <div class="meter"><span id="meter-fill"></span></div>
             <div class="meter-labels"><span>0 W</span><span id="meter-max">1500 W scale</span></div>
             <div class="result-divider"></div>
@@ -82,11 +86,16 @@
             <div class="recommendation"><strong id="recommended-watts">—</strong><span>W</span></div>
             <div class="recommend-status" id="recommend-status">Add components to calculate</div>
             <p class="recommend-copy" id="recommend-copy">Your recommendation will appear here once your build has a power load.</p>
+            <p class="recommend-footnote">Capacity estimate only. Check the GPU maker's system-power guidance and your PSU's 12V output, connectors and transient capability.</p>
             <button class="button button-primary" id="copy-summary" type="button">Copy build summary <span>↗</span></button>
           </div>
           <div class="breakdown-card">
             <div class="breakdown-head"><strong>Power breakdown</strong><span>WATTS</span></div>
             <div id="breakdown"></div>
+            <div class="scenario-section">
+              <div class="scenario-title"><strong>PSU size scenarios</strong><span>BY TARGET UTILIZATION</span></div>
+              <div id="sizing-scenarios"></div>
+            </div>
           </div>
           <div class="tips-card"><span class="tip-icon">i</span><div><strong>Remember</strong><p>Wattage alone doesn't guarantee compatibility. Check PSU quality, 12V capacity, GPU connectors, dimensions and transient response before buying.</p></div></div>
         </aside>
