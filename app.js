@@ -36,7 +36,7 @@
   function calculate() {
     const parts={CPU:selectedPower("cpu-select",data.cpus),GPU:selectedPower("gpu-select",data.gpus),Motherboard:selectedPower("board-select",data.boards),Memory:readNum("ram-sticks",0,16)*({ddr3:3,ddr4:3.5,ddr5:5}[$("ram-type").value])*Math.ceil(readNum("ram-capacity",1,64)/8),Storage:0,Cooling:0,Accessories:0,"Custom components":0};
     document.querySelectorAll(".counter-item input").forEach(input=>{
-      const qty=readNum(input.id||"",0,99);const key=input.dataset.category;const watts=data[key][Number(input.dataset.index)][1]*qty;parts[key==="storage"?"Storage":key==="cooling"?"Cooling":"Accessories"]+=watts;
+      const rawQty=Number(input.value);const qty=Number.isFinite(rawQty)?Math.min(99,Math.max(0,rawQty)):0;const key=input.dataset.category;const watts=data[key][Number(input.dataset.index)][1]*qty;parts[key==="storage"?"Storage":key==="cooling"?"Cooling":"Accessories"]+=watts;
       const out=document.querySelector('[data-output="'+key+"-"+input.dataset.index+'"]');if(out)out.textContent=fmt(watts)+" W";
     });
     state.custom.forEach(item=>{const qty=readNum("custom-qty-"+item.id,0,99),w=readNum("custom-watts-"+item.id,0,10000);parts["Custom components"]+=qty*w;});
