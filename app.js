@@ -17,7 +17,7 @@
   ];
   const capacities = [300,350,400,450,500,550,600,650,700,750,800,850,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400,2500,3000,3500,4000,4500,5000,6000];
   const fmt = n => Math.round(n).toLocaleString("en-US");
-  const keyOf = (item,index) => item.slug || ("local-" + index);
+  const keyOf = (item,index) => item.slug || String(index);
   const itemName = item => item.name || "Unknown model";
 
   function fillSelect(id,items,placeholder,keepValue) {
