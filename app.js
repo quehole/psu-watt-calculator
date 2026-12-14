@@ -57,7 +57,7 @@
       }
       const op=document.createElement("option");
       op.value=keyOf(item);
-      const power=Number.isFinite(item.watts) ? " — "+item.watts+" W" : "";
+      const power=Number.isFinite(item.watts) ? " - "+item.watts+" W" : "";
       op.textContent=itemName(item)+(item.brand && item.brand!==brand ? " · "+item.brand : "")+power;
       groups.get(groupKey).append(op);
     });
@@ -152,7 +152,7 @@
     const inBrand=brand?items.filter(item=>brandOf(item,type)===brand):[];
     const filtered=query?inBrand.filter(item=>searchable(item).includes(query)):inBrand;
     const current=$(selectId).value;
-    fillSelect(selectId,orderedItems(filtered,type),filtered.length?(query?"Choose a matching model…":placeholder):"No matches — try another search",current,type);
+    fillSelect(selectId,orderedItems(filtered,type),filtered.length?(query?"Choose a matching model…":placeholder):"No matches - try another search",current,type);
     if (query && !filtered.some(item=>keyOf(item)===current)) $(selectId).value="";
     calculate();
   }
@@ -223,15 +223,15 @@
       [{label:"70%",value:.70},{label:"75%",value:.75},{label:"80%",value:.80}].forEach(option=>{
         const row=document.createElement("div");row.className="scenario-row"+(Math.abs(utilization-option.value)<.001?" selected":"");
         const label=document.createElement("span");label.textContent=option.label+(Math.abs(utilization-option.value)<.001?" · selected":"");
-        const size=document.createElement("strong");size.textContent=capacityFor(load,option.value)?fmt(capacityFor(load,option.value))+" W":"—";
+        const size=document.createElement("strong");size.textContent=capacityFor(load,option.value)?fmt(capacityFor(load,option.value))+" W":"-";
         row.append(label,size);scenarios.append(row);
       });
       const maxScale=Math.max(500,Math.ceil(Math.max(load,1)/500)*500);
       $("total-watts").textContent=fmt(load);
       $("meter-fill").style.width=Math.min(100,load/maxScale*100)+"%";
       $("meter-max").textContent=maxScale+" W scale";
-      $("recommended-watts").textContent=target?fmt(target):"—";
-      $("recommend-status").textContent=unknown.length?"Incomplete — missing "+unknown.join(" and ")+" power data":(target?Math.round(load/target*100)+"% estimated PSU utilization":"Add components to calculate");
+      $("recommended-watts").textContent=target?fmt(target):"-";
+      $("recommend-status").textContent=unknown.length?"Incomplete - missing "+unknown.join(" and ")+" power data":(target?Math.round(load/target*100)+"% estimated PSU utilization":"Add components to calculate");
       let copy=target?"Choose a quality "+target+" W PSU or higher, with suitable 12V output, connectors and transient handling. This capacity includes your selected margin.":"Select your CPU and GPU, then add the rest of your hardware.";
       if(unknown.length)copy="Power data is unavailable for the selected "+unknown.join(" and ")+". Enter the exact rated power in the override field before relying on this recommendation.";
       $("recommend-copy").textContent=copy;
