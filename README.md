@@ -1,4 +1,4 @@
-# WattWise — PSU Watt Calculator
+# WattWise - PSU Watt Calculator
 
 A dependency-free PC power estimator built with vanilla HTML, CSS and JavaScript.
 
