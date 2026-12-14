@@ -21,11 +21,11 @@
   const keyOf = item => item.slug || ("local:" + itemName(item) + ":" + (item.brand || ""));
   const itemName = item => item.name || "Unknown model";
   const brandOf = (item,type) => {
-    const value = String(item.brand || item.manufacturer || item.vendor || itemName(item)).toLowerCase();
+    const value = [itemName(item),item.brand,item.manufacturer,item.vendor].filter(Boolean).join(" ").toLowerCase();
     if (/nvidia|geforce|quadro/.test(value)) return "NVIDIA";
     if (/amd|radeon|ryzen|threadripper|epyc/.test(value)) return "AMD";
-    if (/intel|arc|xeon|core ultra|core i[3579]/.test(value)) return "Intel";
-    return item.brand || item.manufacturer || "Other";
+    if (/intel|\barc\b|xeon|core ultra|core i[3579]/.test(value)) return "Intel";
+    return "Other";
   };
   const brandPriority = type => type === "cpu" ? ["Intel","AMD"] : ["NVIDIA","AMD","Intel"];
   function orderedItems(items,type) {
@@ -66,8 +66,8 @@
 
   state.cpus=orderedItems(state.cpus,"cpu");
   state.gpus=orderedItems(state.gpus,"gpu");
-  fillSelect("cpu-select",state.cpus,"Select a processor…",null,"cpu");
-  fillSelect("gpu-select",state.gpus,"Select a graphics card…",null,"gpu");
+  fillSelect("cpu-select",[],"Choose a CPU brand first…",null,"cpu");
+  fillSelect("gpu-select",[],"Choose a GPU brand first…",null,"gpu");
   fillSelect("board-select",data.boards);
   $("board-select").value="2";
 
@@ -127,11 +127,30 @@
     }
   }
 
+  function brandItems(items,type) {
+    const selected=$(type+"-brand").value;
+    return selected ? items.filter(item=>brandOf(item,type)===selected) : [];
+  }
+  function refreshModelPicker(type,clear=true) {
+    const search=$(type+"-search"), select=$(type+"-select"), picker=$(type+"-model-picker");
+    const selected=$(type+"-brand").value;
+    picker.hidden=!selected;
+    if(clear){search.value="";select.value="";}
+    const filtered=brandItems(type==="cpu"?state.cpus:state.gpus,type);
+    applySearch(type+"-search",type+"-select",filtered,type==="cpu"?"Choose a processor…":"Choose a graphics card…",type);
+    const count=filtered.length;
+    select.disabled=!selected || !count;
+    search.disabled=!selected;
+    if(selected && !count) select.options[0].textContent="No models found for this brand";
+  }
+
   function applySearch(searchId,selectId,items,placeholder,type) {
     const query=$(searchId).value.trim().toLowerCase();
     const searchable = item => [itemName(item),item.brand,item.manufacturer,item.vendor,brandOf(item,type)]
       .filter(Boolean).join(" ").toLowerCase();
-    const filtered=query?items.filter(item=>searchable(item).includes(query)):items;
+    const brand=$(type+"-brand").value;
+    const inBrand=brand?items.filter(item=>brandOf(item,type)===brand):[];
+    const filtered=query?inBrand.filter(item=>searchable(item).includes(query)):inBrand;
     const current=$(selectId).value;
     fillSelect(selectId,orderedItems(filtered,type),filtered.length?(query?"Choose a matching model…":placeholder):"No matches — try another search",current,type);
     if (query && !filtered.some(item=>keyOf(item)===current)) $(selectId).value="";
@@ -149,8 +168,8 @@
       const [cpuIndex,gpuIndex]=await Promise.all([cpuResponse.json(),gpuResponse.json()]);
       state.cpus=orderedItems(cpuIndex.results.map(item=>({name:item.name,slug:item.slug,url:item.url,brand:item.brand||item.manufacturer||""})),"cpu");
       state.gpus=orderedItems(gpuIndex.results.map(item=>({name:item.name,slug:item.slug,url:item.url,brand:item.brand||item.manufacturer||""})),"gpu");
-      applySearch("cpu-search","cpu-select",state.cpus,"Select a processor…","cpu");
-      applySearch("gpu-search","gpu-select",state.gpus,"Select a graphics card…","gpu");
+      refreshModelPicker("cpu",false);
+      refreshModelPicker("gpu",false);
       status.textContent=fmt(cpuIndex.count)+" CPUs · "+fmt(gpuIndex.count)+" GPUs";
       status.title="Catalogue from GetTechAPI; individual power specs load when a model is selected.";
       calculate();
@@ -245,12 +264,14 @@
 
   $("add-custom").addEventListener("click",addCustom);
   ["cpu-select","gpu-select","board-select","ram-type","ram-sticks","ram-capacity","overclock","overclock-watts","margin","utilization","efficiency","cpu-override","gpu-override"].forEach(id=>$(id).addEventListener("input",calculate));
-  $("cpu-search").addEventListener("input",()=>applySearch("cpu-search","cpu-select",state.cpus,"Select a processor…","cpu"));
-  $("gpu-search").addEventListener("input",()=>applySearch("gpu-search","gpu-select",state.gpus,"Select a graphics card…","gpu"));
+  $("cpu-brand").addEventListener("change",()=>refreshModelPicker("cpu"));
+  $("gpu-brand").addEventListener("change",()=>refreshModelPicker("gpu"));
+  $("cpu-search").addEventListener("input",()=>applySearch("cpu-search","cpu-select",state.cpus,"Choose a processor…","cpu"));
+  $("gpu-search").addEventListener("input",()=>applySearch("gpu-search","gpu-select",state.gpus,"Choose a graphics card…","gpu"));
 
   $("reset-btn").addEventListener("click",()=>{
-    $("cpu-select").value="";$("gpu-select").value="";$("cpu-search").value="";$("gpu-search").value="";
-    fillSelect("cpu-select",state.cpus,"Select a processor…",null,"cpu");fillSelect("gpu-select",state.gpus,"Select a graphics card…",null,"gpu");
+    $("cpu-brand").value="";$("gpu-brand").value="";
+    refreshModelPicker("cpu");refreshModelPicker("gpu");
     $("board-select").value="2";$("ram-type").value="ddr4";$("ram-sticks").value="2";$("ram-capacity").value="8";
     $("cpu-override").value="";$("gpu-override").value="";
     $("overclock").checked=false;$("overclock-watts").value="75";$("margin").value="10";$("utilization").value=".75";$("efficiency").value="gold";
