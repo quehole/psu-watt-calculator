@@ -16,6 +16,8 @@ A dependency-free PC power estimator built with vanilla HTML, CSS and JavaScript
 - Configurable system margin and PSU utilization target.
 - PSU capacity recommendation rounded to a common capacity.
 - Live power breakdown and copyable build summary.
+- Transparent component-load versus added-margin figures.
+- Side-by-side PSU capacity scenarios at 70%, 75% and 80% target utilization.
 - Responsive interface; no framework, build step, backend or API key.
 
 ## Run locally
@@ -34,8 +36,9 @@ Then visit http://localhost:8000.
 2. Add memory, storage, cooling, fans, lighting and accessories based on quantities.
 3. Add custom component wattage and optional tuning allowance.
 4. Apply the configurable system margin.
-5. Divide the resulting estimated load by the selected target utilization.
-6. Round up to the next supported PSU capacity.
+5. Apply the selected system margin to show a planning load separately from the component subtotal.
+6. Divide the planning load by the selected target utilization.
+7. Round up to the next supported PSU capacity. Alternative 70%, 75% and 80% scenarios are shown for comparison.
 
 The calculator uses **DC output load** for PSU sizing. CPU power uses maximum rated power when the selected record provides it, otherwise its published TDP; GPU power uses the selected record's published TDP / board-power field. PSU efficiency is informational and does not increase the required DC output capacity. Efficiency affects AC input draw from the wall.
 
