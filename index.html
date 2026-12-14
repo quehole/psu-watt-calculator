@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101114">
   <meta name="description" content="Estimate PC power consumption and find a suitable power supply with component-level wattage estimates.">
   <title>WattWise — PSU Calculator</title>
@@ -17,7 +17,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="WattWise home"><span class="brand-mark">W</span><span>WATTWISE<span class="brand-sub">POWER ESTIMATOR</span></span></a>
-    <nav><a href="#calculator">Calculator</a><a href="#methodology">Methodology</a><a href="https://github.com/quehole/psu-watt-calculator" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+    <nav aria-label="Main navigation"><a href="#calculator">Calculator</a><a href="#methodology">Methodology</a><a href="https://github.com/quehole/psu-watt-calculator" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
     <span class="live-pill"><i></i> LIVE HARDWARE CATALOGUE</span>
   </header>
   <main>
@@ -36,7 +36,7 @@
           <div class="panel">
             <div class="panel-heading"><div><span class="step">01</span><h3>Core components</h3></div><span class="panel-note">Choose your hardware</span></div>
             <div class="field-grid">
-              <label class="field full"><span>Processor <small>CPU</small></span><input id="cpu-search" type="search" placeholder="Search 6,000+ processors by model…" autocomplete="off"><select id="cpu-select"><option value="">Loading processor catalogue…</option></select></label>
+              <label class="field full"><span>Processor <small>CPU</small></span><input id="cpu-search" type="search" placeholder="Search 6,000+ processors by model…" autocomplete="off"><select id="cpu-select"><option value="">Loading processor catalogue…</option></select><small class="catalog-status" id="catalog-status" role="status" aria-live="polite">Connecting to hardware catalogue…</small></label>
               <label class="field"><span>CPU power override <small>OPTIONAL</small></span><div class="input-unit"><input id="cpu-override" type="number" min="0" max="2000" placeholder="Database value"><b>W</b></div></label>
               <label class="field full"><span>Graphics card <small>GPU</small></span><input id="gpu-search" type="search" placeholder="Search 2,800+ graphics processors…" autocomplete="off"><select id="gpu-select"><option value="">Loading graphics catalogue…</option></select></label>
               <label class="field"><span>GPU board-power override <small>OPTIONAL</small></span><div class="input-unit"><input id="gpu-override" type="number" min="0" max="3000" placeholder="Database value"><b>W</b></div></label>
