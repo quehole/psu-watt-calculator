@@ -17,6 +17,7 @@
   ];
   const capacities = [300,350,400,450,500,550,600,650,700,750,800,850,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400,2500,3000,3500,4000,4500,5000,6000];
   const fmt = n => Math.round(n).toLocaleString("en-US");
+  const capacityFor = (load,utilization) => load ? (capacities.find(w=>w>=load/utilization)||Math.ceil(load/utilization/100)*100) : 0;
   const keyOf = item => item.slug || ("local:" + itemName(item) + ":" + (item.brand || ""));
   const itemName = item => item.name || "Unknown model";
   const brandOf = (item,type) => {
@@ -195,7 +196,17 @@
       const margin=readNum("margin",0,50)/100;
       const load=Math.ceil(subtotal*(1+margin));
       const utilization=Number($("utilization").value)||.75;
-      const target=load?capacities.find(w=>w>=load/utilization)||Math.ceil(load/utilization/100)*100:0;
+      const target=capacityFor(load,utilization);
+      const marginWatts=load-subtotal;
+      $("base-watts").textContent=fmt(subtotal)+" W";
+      $("margin-watts").textContent="+"+fmt(marginWatts)+" W";
+      const scenarios=$("sizing-scenarios");scenarios.innerHTML="";
+      [{label:"70%",value:.70},{label:"75%",value:.75},{label:"80%",value:.80}].forEach(option=>{
+        const row=document.createElement("div");row.className="scenario-row"+(Math.abs(utilization-option.value)<.001?" selected":"");
+        const label=document.createElement("span");label.textContent=option.label+(Math.abs(utilization-option.value)<.001?" · selected":"");
+        const size=document.createElement("strong");size.textContent=capacityFor(load,option.value)?fmt(capacityFor(load,option.value))+" W":"—";
+        row.append(label,size);scenarios.append(row);
+      });
       const maxScale=Math.max(500,Math.ceil(Math.max(load,1)/500)*500);
       $("total-watts").textContent=fmt(load);
       $("meter-fill").style.width=Math.min(100,load/maxScale*100)+"%";
@@ -249,7 +260,7 @@
 
   $("copy-summary").addEventListener("click",async()=>{
     const s=state.summary;
-    const lines=["WattWise PC power estimate","Estimated system load: "+fmt(s.load)+" W","Recommended PSU capacity: "+(s.target?fmt(s.target)+" W":"Not calculated"),"Selected margin: "+s.margin+"%","","Component breakdown:",...Object.entries(s.parts).filter(([,v])=>v>0).map(([k,v])=>k+": "+fmt(v)+" W"),...(s.unknown&&s.unknown.length?["","Missing power data: "+s.unknown.join(", ")]:[]),"","Estimate only. Verify exact component specifications and PSU compatibility."].join("\n");
+    const lines=["WattWise PC power estimate","Component load before margin: "+fmt(s.subtotal)+" W","Estimated planning load: "+fmt(s.load)+" W","Recommended PSU capacity: "+(s.target?fmt(s.target)+" W":"Not calculated"),"Selected margin: "+s.margin+"%","","Component breakdown:",...Object.entries(s.parts).filter(([,v])=>v>0).map(([k,v])=>k+": "+fmt(v)+" W"),...(s.unknown&&s.unknown.length?["","Missing power data: "+s.unknown.join(", ")]:[]),"","Estimate only. Verify exact component specifications and PSU compatibility."].join("\n");
     const btn=$("copy-summary");
     try{await navigator.clipboard.writeText(lines);btn.innerHTML="Copied to clipboard ✓";setTimeout(()=>btn.innerHTML='Copy build summary <span>↗</span>',1800);}
     catch{const area=document.createElement("textarea");area.value=lines;document.body.append(area);area.select();document.execCommand("copy");area.remove();btn.textContent="Copied ✓";}
