@@ -17,10 +17,27 @@
   ];
   const capacities = [300,350,400,450,500,550,600,650,700,750,800,850,900,1000,1100,1200,1300,1400,1500,1600,1800,2000,2200,2400,2500,3000,3500,4000,4500,5000,6000];
   const fmt = n => Math.round(n).toLocaleString("en-US");
-  const keyOf = (item,index) => item.slug || String(index);
+  const keyOf = item => item.slug || ("local:" + itemName(item) + ":" + (item.brand || ""));
   const itemName = item => item.name || "Unknown model";
+  const brandOf = (item,type) => {
+    const value = String(item.brand || item.manufacturer || item.vendor || itemName(item)).toLowerCase();
+    if (/nvidia|geforce|quadro/.test(value)) return "NVIDIA";
+    if (/amd|radeon|ryzen|threadripper|epyc/.test(value)) return "AMD";
+    if (/intel|arc|xeon|core ultra|core i[3579]/.test(value)) return "Intel";
+    return item.brand || item.manufacturer || "Other";
+  };
+  const brandPriority = type => type === "cpu" ? ["Intel","AMD"] : ["NVIDIA","AMD","Intel"];
+  function orderedItems(items,type) {
+    const priority = brandPriority(type);
+    return [...items].sort((a,b) => {
+      const aa=brandOf(a,type), bb=brandOf(b,type);
+      const ai=priority.indexOf(aa), bi=priority.indexOf(bb);
+      const ar=ai<0?priority.length:ai, br=bi<0?priority.length:bi;
+      return ar-br || aa.localeCompare(bb) || itemName(a).localeCompare(itemName(b),undefined,{numeric:true,sensitivity:"base"});
+    });
+  }
 
-  function fillSelect(id,items,placeholder,keepValue) {
+  function fillSelect(id,items,placeholder,keepValue,type) {
     const el=$(id);
     const previous=keepValue || el.value;
     el.innerHTML="";
@@ -28,18 +45,28 @@
     first.value="";
     first.textContent=placeholder;
     el.append(first);
-    items.forEach((item,i)=>{
+    const groups = new Map();
+    items.forEach(item => {
+      const brand = type ? brandOf(item,type) : "";
+      const groupKey = type ? brand : "";
+      if (!groups.has(groupKey)) {
+        const container = type ? document.createElement("optgroup") : el;
+        if (type) { container.label = brand; el.append(container); }
+        groups.set(groupKey,container);
+      }
       const op=document.createElement("option");
-      op.value=keyOf(item,i);
-      const power=item.watts ? " — "+item.watts+" W" : "";
-      op.textContent=itemName(item)+(item.brand?" · "+item.brand:"")+power;
-      el.append(op);
+      op.value=keyOf(item);
+      const power=Number.isFinite(item.watts) ? " — "+item.watts+" W" : "";
+      op.textContent=itemName(item)+(item.brand && item.brand!==brand ? " · "+item.brand : "")+power;
+      groups.get(groupKey).append(op);
     });
-    if(previous && items.some((item,i)=>keyOf(item,i)===previous)) el.value=previous;
+    if(previous && items.some(item=>keyOf(item)===previous)) el.value=previous;
   }
 
-  fillSelect("cpu-select",state.cpus,"Select a processor…");
-  fillSelect("gpu-select",state.gpus,"Select a graphics card…");
+  state.cpus=orderedItems(state.cpus,"cpu");
+  state.gpus=orderedItems(state.gpus,"gpu");
+  fillSelect("cpu-select",state.cpus,"Select a processor…",null,"cpu");
+  fillSelect("gpu-select",state.gpus,"Select a graphics card…",null,"gpu");
   fillSelect("board-select",data.boards);
   $("board-select").value="2";
 
@@ -71,7 +98,7 @@
   function selectedItem(id,items) {
     const value=$(id).value;
     if(!value)return null;
-    return items.find((item,index)=>keyOf(item,index)===value)||null;
+    return items.find(item=>keyOf(item)===value)||null;
   }
   async function componentPower(id,items,type,overrideId) {
     const override=overrideId?readNum(overrideId,0,10000):0;
@@ -99,11 +126,15 @@
     }
   }
 
-  function applySearch(searchId,selectId,items,placeholder) {
+  function applySearch(searchId,selectId,items,placeholder,type) {
     const query=$(searchId).value.trim().toLowerCase();
-    const filtered=query?items.filter(item=>itemName(item).toLowerCase().includes(query)).slice(0,500):items;
+    const searchable = item => [itemName(item),item.brand,item.manufacturer,item.vendor,brandOf(item,type)]
+      .filter(Boolean).join(" ").toLowerCase();
+    const filtered=query?items.filter(item=>searchable(item).includes(query)):items;
     const current=$(selectId).value;
-    fillSelect(selectId,filtered,query?"No matching model — refine your search":placeholder,current);
+    fillSelect(selectId,orderedItems(filtered,type),filtered.length?(query?"Choose a matching model…":placeholder):"No matches — try another search",current,type);
+    if (query && !filtered.some(item=>keyOf(item)===current)) $(selectId).value="";
+    calculate();
   }
 
   async function loadCatalogues() {
@@ -115,10 +146,10 @@
       ]);
       if(!cpuResponse.ok||!gpuResponse.ok)throw new Error("Catalogue endpoint unavailable");
       const [cpuIndex,gpuIndex]=await Promise.all([cpuResponse.json(),gpuResponse.json()]);
-      state.cpus=cpuIndex.results.map(item=>({name:item.name,slug:item.slug,url:item.url}));
-      state.gpus=gpuIndex.results.map(item=>({name:item.name,slug:item.slug,url:item.url}));
-      fillSelect("cpu-select",state.cpus,"Search and select a CPU…");
-      fillSelect("gpu-select",state.gpus,"Search and select a GPU…");
+      state.cpus=orderedItems(cpuIndex.results.map(item=>({name:item.name,slug:item.slug,url:item.url,brand:item.brand||item.manufacturer||""})),"cpu");
+      state.gpus=orderedItems(gpuIndex.results.map(item=>({name:item.name,slug:item.slug,url:item.url,brand:item.brand||item.manufacturer||""})),"gpu");
+      applySearch("cpu-search","cpu-select",state.cpus,"Select a processor…","cpu");
+      applySearch("gpu-search","gpu-select",state.gpus,"Select a graphics card…","gpu");
       status.textContent=fmt(cpuIndex.count)+" CPUs · "+fmt(gpuIndex.count)+" GPUs";
       status.title="Catalogue from GetTechAPI; individual power specs load when a model is selected.";
       calculate();
@@ -203,12 +234,12 @@
 
   $("add-custom").addEventListener("click",addCustom);
   ["cpu-select","gpu-select","board-select","ram-type","ram-sticks","ram-capacity","overclock","overclock-watts","margin","utilization","efficiency","cpu-override","gpu-override"].forEach(id=>$(id).addEventListener("input",calculate));
-  $("cpu-search").addEventListener("input",()=>applySearch("cpu-search","cpu-select",state.cpus,"Select a processor…"));
-  $("gpu-search").addEventListener("input",()=>applySearch("gpu-search","gpu-select",state.gpus,"Select a graphics card…"));
+  $("cpu-search").addEventListener("input",()=>applySearch("cpu-search","cpu-select",state.cpus,"Select a processor…","cpu"));
+  $("gpu-search").addEventListener("input",()=>applySearch("gpu-search","gpu-select",state.gpus,"Select a graphics card…","gpu"));
 
   $("reset-btn").addEventListener("click",()=>{
     $("cpu-select").value="";$("gpu-select").value="";$("cpu-search").value="";$("gpu-search").value="";
-    fillSelect("cpu-select",state.cpus,"Select a processor…");fillSelect("gpu-select",state.gpus,"Select a graphics card…");
+    fillSelect("cpu-select",state.cpus,"Select a processor…",null,"cpu");fillSelect("gpu-select",state.gpus,"Select a graphics card…",null,"gpu");
     $("board-select").value="2";$("ram-type").value="ddr4";$("ram-sticks").value="2";$("ram-capacity").value="8";
     $("cpu-override").value="";$("gpu-override").value="";
     $("overclock").checked=false;$("overclock-watts").value="75";$("margin").value="10";$("utilization").value=".75";$("efficiency").value="gold";
