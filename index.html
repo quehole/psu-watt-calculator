@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Estimate PC power consumption and find a suitable power supply with component-level wattage estimates.">
+  <title>WattWise — PSU Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="WattWise home"><span class="brand-mark">W</span><span>WATTWISE<span class="brand-sub">POWER ESTIMATOR</span></span></a>
+    <nav><a href="#calculator">Calculator</a><a href="#methodology">Methodology</a><a href="https://github.com/quehole/psu-watt-calculator" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+    <span class="live-pill"><i></i> LOCAL CALCULATION</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="eyebrow-line"></span> PC POWER, WITHOUT THE GUESSWORK</div>
+      <h1>Know your build's<br><em>power demand.</em></h1>
+      <p>Configure every major component, account for the little extras, and get a sensible PSU capacity recommendation.</p>
+      <a class="hero-link" href="#calculator">Build your configuration <span>↓</span></a>
+      <div class="hero-stats"><div><strong>CPU + GPU</strong><span>CORE COMPONENTS</span></div><div><strong>Accessories</strong><span>EXTERNAL LOADS</span></div><div><strong>PSU sizing</strong><span>HEADROOM INCLUDED</span></div></div>
+    </section>
+
+    <section class="workspace" id="calculator">
+      <div class="section-heading"><div><div class="eyebrow">01 / CONFIGURATION</div><h2>Build your system</h2></div><button class="button button-quiet" id="reset-btn" type="button">↺ Reset build</button></div>
+      <div class="layout">
+        <div class="builder">
+          <div class="panel">
+            <div class="panel-heading"><div><span class="step">01</span><h3>Core components</h3></div><span class="panel-note">Choose your hardware</span></div>
+            <div class="field-grid">
+              <label class="field full"><span>Processor <small>CPU</small></span><select id="cpu-select"><option value="">Select a processor…</option></select></label>
+              <label class="field full"><span>Graphics card <small>GPU</small></span><select id="gpu-select"><option value="">Select a graphics card…</option></select></label>
+              <label class="field"><span>Motherboard</span><select id="board-select"></select></label>
+              <label class="field"><span>Memory type</span><select id="ram-type"><option value="ddr3">DDR3</option><option value="ddr4" selected>DDR4</option><option value="ddr5">DDR5</option></select></label>
+              <label class="field"><span>RAM sticks</span><input id="ram-sticks" type="number" min="0" max="16" value="2"></label>
+              <label class="field"><span>Capacity per stick</span><select id="ram-capacity"><option value="4">4 GB</option><option value="8" selected>8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="48">48 GB</option><option value="64">64 GB</option></select></label>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><span class="step">02</span><h3>Storage & cooling</h3></div><span class="panel-note">Drive and thermal load</span></div>
+            <div class="counter-list" id="storage-list"></div>
+            <div class="counter-list" id="cooling-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><span class="step">03</span><h3>Accessories & extras</h3></div><span class="panel-note">Don't forget peripherals</span></div>
+            <p class="helper">USB-powered devices and other equipment can be included. Set quantities to match your setup.</p>
+            <div class="counter-list" id="accessory-list"></div>
+            <div class="custom-row"><div><strong>Custom component</strong><span>Add any device with a known wattage</span></div><button class="button button-outline" id="add-custom" type="button">＋ Add custom</button></div>
+            <div id="custom-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><span class="step">04</span><h3>Power behaviour</h3></div><span class="panel-note">Tune your estimate</span></div>
+            <div class="toggle-row"><div><strong>Overclocking / elevated power limits</strong><span>Add a configurable allowance for CPU and GPU tuning.</span></div><label class="switch"><input id="overclock" type="checkbox"><span></span></label></div>
+            <div class="field-grid compact">
+              <label class="field"><span>Extra tuning allowance</span><div class="input-unit"><input id="overclock-watts" type="number" min="0" max="1000" value="75"><b>W</b></div></label>
+              <label class="field"><span>Additional system margin</span><div class="input-unit"><input id="margin" type="number" min="0" max="50" value="10"><b>%</b></div></label>
+              <label class="field"><span>Target PSU utilization</span><select id="utilization"><option value="0.7">70% — quieter / more room</option><option value="0.75" selected>75% — balanced</option><option value="0.8">80% — compact sizing</option><option value="0.85">85% — limited headroom</option></select></label>
+              <label class="field"><span>Efficiency (informational)</span><select id="efficiency"><option value="bronze">80 PLUS Bronze</option><option value="gold" selected>80 PLUS Gold</option><option value="platinum">80 PLUS Platinum</option><option value="titanium">80 PLUS Titanium</option></select></label>
+            </div>
+            <p class="note">Efficiency affects power drawn from the wall, not the DC wattage your components require. It is not used to inflate the PSU recommendation.</p>
+          </div>
+        </div>
+        <aside class="result-column">
+          <div class="result-card">
+            <div class="result-top"><span>ESTIMATED SYSTEM LOAD</span><span class="result-dot"></span></div>
+            <div class="big-number"><strong id="total-watts">0</strong><span>W</span></div>
+            <p class="result-caption">Estimated peak DC output demand</p>
+            <div class="meter"><span id="meter-fill"></span></div>
+            <div class="meter-labels"><span>0 W</span><span id="meter-max">1500 W scale</span></div>
+            <div class="result-divider"></div>
+            <div class="recommend-label">YOUR PSU TARGET</div>
+            <div class="recommendation"><strong id="recommended-watts">—</strong><span>W</span></div>
+            <div class="recommend-status" id="recommend-status">Add components to calculate</div>
+            <p class="recommend-copy" id="recommend-copy">Your recommendation will appear here once your build has a power load.</p>
+            <button class="button button-primary" id="copy-summary" type="button">Copy build summary <span>↗</span></button>
+          </div>
+          <div class="breakdown-card">
+            <div class="breakdown-head"><strong>Power breakdown</strong><span>WATTS</span></div>
+            <div id="breakdown"></div>
+          </div>
+          <div class="tips-card"><span class="tip-icon">i</span><div><strong>Remember</strong><p>Wattage alone doesn't guarantee compatibility. Check PSU quality, 12V capacity, GPU connectors, dimensions and transient response before buying.</p></div></div>
+        </aside>
+      </div>
+    </section>
+    <section class="method" id="methodology">
+      <div class="eyebrow">02 / HOW IT WORKS</div><h2>Useful estimates.<br><em>Honest assumptions.</em></h2>
+      <div class="method-grid">
+        <article><span>01</span><h3>Component-level data</h3><p>Known CPU TDP / processor base power and GPU board-power figures are used as reference estimates. Real workload draw varies by model, limits, and board partner.</p></article>
+        <article><span>02</span><h3>System overhead</h3><p>Motherboard, memory, storage, cooling, fans and accessories are added separately. Quantities and custom wattages are adjustable.</p></article>
+        <article><span>03</span><h3>Capacity with headroom</h3><p>The calculator applies a configurable margin and utilization target, then rounds up to a common PSU capacity. It does not certify a PSU model.</p></article>
+      </div>
+      <div class="disclaimer"><strong>Important:</strong> This is an estimation tool, not an electrical test or manufacturer compatibility guarantee. CPU TDP is not always maximum package power; GPU board power and transient spikes differ. Use manufacturer specifications for your exact SKU and choose a reputable PSU with the required connectors and protections.</div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">W</span><span>WATTWISE<span class="brand-sub">BY QUEHOLE</span></span></a><span>Built for better-informed PC builds.</span><a href="https://github.com/quehole/psu-watt-calculator" target="_blank" rel="noreferrer">Open source ↗</a></footer>
+</body>
+</html>
