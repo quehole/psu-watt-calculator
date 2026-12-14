@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Estimate PC power consumption and find a suitable power supply with component-level wattage estimates.">
-  <title>WattWise — PSU Calculator</title>
+  <title>WattWise - PSU Calculator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -64,7 +64,7 @@
             <div class="field-grid compact">
               <label class="field"><span>Extra tuning allowance</span><div class="input-unit"><input id="overclock-watts" type="number" min="0" max="1000" value="75"><b>W</b></div></label>
               <label class="field"><span>Additional system margin</span><div class="input-unit"><input id="margin" type="number" min="0" max="50" value="10"><b>%</b></div></label>
-              <label class="field"><span>Target PSU utilization</span><select id="utilization"><option value="0.7">70% — quieter / more room</option><option value="0.75" selected>75% — balanced</option><option value="0.8">80% — compact sizing</option><option value="0.85">85% — limited headroom</option></select></label>
+              <label class="field"><span>Target PSU utilization</span><select id="utilization"><option value="0.7">70% - quieter / more room</option><option value="0.75" selected>75% - balanced</option><option value="0.8">80% - compact sizing</option><option value="0.85">85% - limited headroom</option></select></label>
               <label class="field"><span>Efficiency (informational)</span><select id="efficiency"><option value="bronze">80 PLUS Bronze</option><option value="gold" selected>80 PLUS Gold</option><option value="platinum">80 PLUS Platinum</option><option value="titanium">80 PLUS Titanium</option></select></label>
             </div>
             <p class="note">Efficiency affects power drawn from the wall, not the DC wattage your components require. It is not used to inflate the PSU recommendation.</p>
@@ -83,7 +83,7 @@
             <div class="meter-labels"><span>0 W</span><span id="meter-max">1500 W scale</span></div>
             <div class="result-divider"></div>
             <div class="recommend-label">YOUR PSU TARGET</div>
-            <div class="recommendation"><strong id="recommended-watts">—</strong><span>W</span></div>
+            <div class="recommendation"><strong id="recommended-watts">-</strong><span>W</span></div>
             <div class="recommend-status" id="recommend-status">Add components to calculate</div>
             <p class="recommend-copy" id="recommend-copy">Your recommendation will appear here once your build has a power load.</p>
             <p class="recommend-footnote">Capacity estimate only. Check the GPU maker's system-power guidance and your PSU's 12V output, connectors and transient capability.</p>
