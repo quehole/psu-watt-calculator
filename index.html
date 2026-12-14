@@ -18,7 +18,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="WattWise home"><span class="brand-mark">W</span><span>WATTWISE<span class="brand-sub">POWER ESTIMATOR</span></span></a>
     <nav><a href="#calculator">Calculator</a><a href="#methodology">Methodology</a><a href="https://github.com/quehole/psu-watt-calculator" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
-    <span class="live-pill"><i></i> LOCAL CALCULATION</span>
+    <span class="live-pill"><i></i> LIVE HARDWARE CATALOGUE</span>
   </header>
   <main>
     <section class="hero">
@@ -36,8 +36,10 @@
           <div class="panel">
             <div class="panel-heading"><div><span class="step">01</span><h3>Core components</h3></div><span class="panel-note">Choose your hardware</span></div>
             <div class="field-grid">
-              <label class="field full"><span>Processor <small>CPU</small></span><select id="cpu-select"><option value="">Select a processor…</option></select></label>
-              <label class="field full"><span>Graphics card <small>GPU</small></span><select id="gpu-select"><option value="">Select a graphics card…</option></select></label>
+              <label class="field full"><span>Processor <small>CPU</small></span><input id="cpu-search" type="search" placeholder="Search 6,000+ processors by model…" autocomplete="off"><select id="cpu-select"><option value="">Loading processor catalogue…</option></select></label>
+              <label class="field"><span>CPU power override <small>OPTIONAL</small></span><div class="input-unit"><input id="cpu-override" type="number" min="0" max="2000" placeholder="Database value"><b>W</b></div></label>
+              <label class="field full"><span>Graphics card <small>GPU</small></span><input id="gpu-search" type="search" placeholder="Search 2,800+ graphics processors…" autocomplete="off"><select id="gpu-select"><option value="">Loading graphics catalogue…</option></select></label>
+              <label class="field"><span>GPU board-power override <small>OPTIONAL</small></span><div class="input-unit"><input id="gpu-override" type="number" min="0" max="3000" placeholder="Database value"><b>W</b></div></label>
               <label class="field"><span>Motherboard</span><select id="board-select"></select></label>
               <label class="field"><span>Memory type</span><select id="ram-type"><option value="ddr3">DDR3</option><option value="ddr4" selected>DDR4</option><option value="ddr5">DDR5</option></select></label>
               <label class="field"><span>RAM sticks</span><input id="ram-sticks" type="number" min="0" max="16" value="2"></label>
